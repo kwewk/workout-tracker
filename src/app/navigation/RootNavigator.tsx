@@ -1,5 +1,7 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { CategoryScreen } from '@features/catalog/screens/CategoryScreen';
+import { ExerciseDetailsScreen } from '@features/catalog/screens/ExerciseDetailsScreen';
 import { HomeScreen } from '@features/home/screens/HomeScreen';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { ROUTES } from './routes';
@@ -24,6 +26,16 @@ export function RootNavigator() {
         name={ROUTES.HOME}
         component={HomeScreen}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ROUTES.CATEGORY}
+        component={CategoryScreen}
+        options={({ route }) => ({ title: route.params.categoryName })}
+      />
+      <Stack.Screen
+        name={ROUTES.EXERCISE_DETAILS}
+        component={ExerciseDetailsScreen}
+        options={{ title: 'Exercise' }}
       />
     </Stack.Navigator>
   );
