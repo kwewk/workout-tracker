@@ -1,13 +1,20 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ROUTES } from '@app/navigation/routes';
+import type { RootStackParamList } from '@app/navigation/types';
+import { catalogRepository } from '@data/repositories/catalogRepository';
 import { ThemeToggle } from '@features/settings/components/ThemeToggle';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
 import { Screen } from '@shared/ui/Screen';
 
-export function HomeScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.HOME>;
+
+export function HomeScreen({ navigation }: Props) {
   const { theme } = useTheme();
+  const categories = catalogRepository.getCategories();
 
   return (
     <Screen>
@@ -48,16 +55,48 @@ export function HomeScreen() {
           >
             Exercise Categories
           </Text>
-          <Card>
-            <Text
-              style={[
-                theme.typography.body,
-                { color: theme.colors.textSecondary },
-              ]}
-            >
-              Categories will appear here
-            </Text>
-          </Card>
+          <View style={styles.grid}>
+            {categories.map(category => {
+              const count = catalogRepository.getExercisesByCategory(
+                category.id,
+              ).length;
+
+              return (
+                <Pressable
+                  key={category.id}
+                  onPress={() =>
+                    navigation.navigate(ROUTES.CATEGORY, {
+                      categoryId: category.id,
+                      categoryName: category.name,
+                    })
+                  }
+                  style={({ pressed }) => [
+                    styles.gridItem,
+                    { opacity: pressed ? 0.8 : 1 },
+                  ]}
+                >
+                  <Card style={styles.categoryCard}>
+                    <Text
+                      style={[
+                        theme.typography.cardTitle,
+                        { color: theme.colors.textPrimary },
+                      ]}
+                    >
+                      {category.name}
+                    </Text>
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.textSecondary },
+                      ]}
+                    >
+                      {count} exercises
+                    </Text>
+                  </Card>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
 
         <View style={{ gap: theme.spacing.sm }}>
@@ -110,6 +149,17 @@ const styles = StyleSheet.create({
   greeting: {
     flex: 1,
     gap: 2,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  gridItem: {
+    width: '48%',
+  },
+  categoryCard: {
+    gap: 4,
   },
   footer: {
     borderTopWidth: 1,
