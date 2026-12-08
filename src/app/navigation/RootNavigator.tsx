@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CategoryScreen } from '@features/catalog/screens/CategoryScreen';
 import { ExerciseDetailsScreen } from '@features/catalog/screens/ExerciseDetailsScreen';
 import { HomeScreen } from '@features/home/screens/HomeScreen';
+import { ProgramEditScreen } from '@features/programs/screens/ProgramEditScreen';
+import { ProgramScreen } from '@features/programs/screens/ProgramScreen';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { ROUTES } from './routes';
 import type { RootStackParamList } from './types';
@@ -36,6 +38,18 @@ export function RootNavigator() {
         name={ROUTES.EXERCISE_DETAILS}
         component={ExerciseDetailsScreen}
         options={{ title: 'Exercise' }}
+      />
+      <Stack.Screen
+        name={ROUTES.PROGRAM}
+        component={ProgramScreen}
+        options={{ title: 'Program' }}
+      />
+      <Stack.Screen
+        name={ROUTES.PROGRAM_EDIT}
+        component={ProgramEditScreen}
+        options={({ route }) => ({
+          title: route.params?.programId ? 'Edit Program' : 'New Program',
+        })}
       />
     </Stack.Navigator>
   );
