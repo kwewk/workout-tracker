@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ROUTES } from '@app/navigation/routes';
 import type { RootStackParamList } from '@app/navigation/types';
 import { catalogRepository } from '@data/repositories/catalogRepository';
+import { useProgramsStore } from '@features/programs/store/programsStore';
 import { ThemeToggle } from '@features/settings/components/ThemeToggle';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { Button } from '@shared/ui/Button';
@@ -15,6 +16,12 @@ type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.HOME>;
 export function HomeScreen({ navigation }: Props) {
   const { theme } = useTheme();
   const categories = catalogRepository.getCategories();
+  const programs = useProgramsStore(state => state.programs);
+  const loadPrograms = useProgramsStore(state => state.loadPrograms);
+
+  useEffect(() => {
+    loadPrograms();
+  }, [loadPrograms]);
 
   return (
     <Screen>
@@ -108,16 +115,48 @@ export function HomeScreen({ navigation }: Props) {
           >
             Workout Programs
           </Text>
-          <Card>
-            <Text
-              style={[
-                theme.typography.body,
-                { color: theme.colors.textSecondary },
-              ]}
-            >
-              No workout programs yet
-            </Text>
-          </Card>
+
+          {programs.length === 0 ? (
+            <Card>
+              <Text
+                style={[
+                  theme.typography.body,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                No workout programs yet
+              </Text>
+            </Card>
+          ) : (
+            programs.map(program => (
+              <Pressable
+                key={program.id}
+                onPress={() =>
+                  navigation.navigate(ROUTES.PROGRAM, { programId: program.id })
+                }
+                style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+              >
+                <Card style={styles.programCard}>
+                  <Text
+                    style={[
+                      theme.typography.cardTitle,
+                      { color: theme.colors.textPrimary },
+                    ]}
+                  >
+                    {program.name}
+                  </Text>
+                  <Text
+                    style={[
+                      theme.typography.caption,
+                      { color: theme.colors.textSecondary },
+                    ]}
+                  >
+                    {program.exercises.length} exercises
+                  </Text>
+                </Card>
+              </Pressable>
+            ))
+          )}
         </View>
       </ScrollView>
 
@@ -130,7 +169,10 @@ export function HomeScreen({ navigation }: Props) {
           },
         ]}
       >
-        <Button title="+ New Program" onPress={() => {}} />
+        <Button
+          title="+ New Program"
+          onPress={() => navigation.navigate(ROUTES.PROGRAM_EDIT, {})}
+        />
       </View>
     </Screen>
   );
@@ -159,6 +201,9 @@ const styles = StyleSheet.create({
     width: '48%',
   },
   categoryCard: {
+    gap: 4,
+  },
+  programCard: {
     gap: 4,
   },
   footer: {
