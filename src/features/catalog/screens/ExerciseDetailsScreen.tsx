@@ -1,9 +1,10 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ROUTES } from '@app/navigation/routes';
 import type { RootStackParamList } from '@app/navigation/types';
 import { catalogRepository } from '@data/repositories/catalogRepository';
+import { EXERCISE_IMAGES } from '@shared/assets/assets';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { Card } from '@shared/ui/Card';
 import { Screen } from '@shared/ui/Screen';
@@ -33,6 +34,7 @@ export function ExerciseDetailsScreen({ route }: Props) {
   }
 
   const category = catalogRepository.getCategoryById(exercise.categoryId);
+  const imageSource = EXERCISE_IMAGES[exercise.imageKey];
 
   return (
     <Screen edges={['left', 'right', 'bottom']}>
@@ -42,12 +44,21 @@ export function ExerciseDetailsScreen({ route }: Props) {
           gap: theme.spacing.md,
         }}
       >
+        {imageSource ? (
+          <Image
+            source={imageSource}
+            style={[styles.heroImage, { borderRadius: theme.radii.lg }]}
+            resizeMode="cover"
+          />
+        ) : null}
+
         <View style={styles.header}>
           {category ? (
             <Text
               style={[
                 theme.typography.caption,
-                { color: theme.colors.primary, textTransform: 'uppercase' },
+                styles.categoryLabel,
+                { color: theme.colors.primary },
               ]}
             >
               {category.name}
@@ -91,8 +102,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  heroImage: {
+    width: '100%',
+    height: 220,
+  },
   header: {
     gap: 4,
+  },
+  categoryLabel: {
+    textTransform: 'uppercase',
   },
   section: {
     gap: 8,
