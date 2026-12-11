@@ -1,5 +1,12 @@
 import React, { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ROUTES } from '@app/navigation/routes';
 import type { RootStackParamList } from '@app/navigation/types';
@@ -7,6 +14,7 @@ import { catalogRepository } from '@data/repositories/catalogRepository';
 import { useProgramsStore } from '@features/programs/store/programsStore';
 import { ThemeToggle } from '@features/settings/components/ThemeToggle';
 import { useWorkoutStore } from '@features/workout/store/workoutStore';
+import { CATEGORY_IMAGES } from '@shared/assets/assets';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
@@ -123,6 +131,7 @@ export function HomeScreen({ navigation }: Props) {
               const count = catalogRepository.getExercisesByCategory(
                 category.id,
               ).length;
+              const imageSource = CATEGORY_IMAGES[category.imageKey];
 
               return (
                 <Pressable
@@ -139,22 +148,34 @@ export function HomeScreen({ navigation }: Props) {
                   ]}
                 >
                   <Card style={styles.categoryCard}>
-                    <Text
-                      style={[
-                        theme.typography.cardTitle,
-                        { color: theme.colors.textPrimary },
-                      ]}
-                    >
-                      {category.name}
-                    </Text>
-                    <Text
-                      style={[
-                        theme.typography.caption,
-                        { color: theme.colors.textSecondary },
-                      ]}
-                    >
-                      {count} exercises
-                    </Text>
+                    {imageSource ? (
+                      <Image
+                        source={imageSource}
+                        style={[
+                          styles.categoryImage,
+                          { borderRadius: theme.radii.md },
+                        ]}
+                        resizeMode="cover"
+                      />
+                    ) : null}
+                    <View style={styles.categoryInfo}>
+                      <Text
+                        style={[
+                          theme.typography.cardTitle,
+                          { color: theme.colors.textPrimary },
+                        ]}
+                      >
+                        {category.name}
+                      </Text>
+                      <Text
+                        style={[
+                          theme.typography.caption,
+                          { color: theme.colors.textSecondary },
+                        ]}
+                      >
+                        {count} exercises
+                      </Text>
+                    </View>
                   </Card>
                 </Pressable>
               );
@@ -267,7 +288,16 @@ const styles = StyleSheet.create({
     width: '48%',
   },
   categoryCard: {
-    gap: 4,
+    padding: 0,
+    overflow: 'hidden',
+  },
+  categoryImage: {
+    width: '100%',
+    height: 100,
+  },
+  categoryInfo: {
+    padding: 12,
+    gap: 2,
   },
   programCard: {
     gap: 4,
