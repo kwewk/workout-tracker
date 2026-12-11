@@ -5,6 +5,8 @@ import { ExerciseDetailsScreen } from '@features/catalog/screens/ExerciseDetails
 import { HomeScreen } from '@features/home/screens/HomeScreen';
 import { ProgramEditScreen } from '@features/programs/screens/ProgramEditScreen';
 import { ProgramScreen } from '@features/programs/screens/ProgramScreen';
+import { WorkoutExerciseScreen } from '@features/workout/screens/WorkoutExerciseScreen';
+import { WorkoutFinishedScreen } from '@features/workout/screens/WorkoutFinishedScreen';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { ROUTES } from './routes';
 import type { RootStackParamList } from './types';
@@ -50,6 +52,16 @@ export function RootNavigator() {
         options={({ route }) => ({
           title: route.params?.programId ? 'Edit Program' : 'New Program',
         })}
+      />
+      <Stack.Screen
+        name={ROUTES.WORKOUT_EXERCISE}
+        component={WorkoutExerciseScreen}
+        options={{ title: 'Active Workout' }}
+      />
+      <Stack.Screen
+        name={ROUTES.WORKOUT_FINISHED}
+        component={WorkoutFinishedScreen}
+        options={{ title: 'Summary', headerBackVisible: false }}
       />
     </Stack.Navigator>
   );
