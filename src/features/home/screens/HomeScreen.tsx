@@ -6,6 +6,7 @@ import type { RootStackParamList } from '@app/navigation/types';
 import { catalogRepository } from '@data/repositories/catalogRepository';
 import { useProgramsStore } from '@features/programs/store/programsStore';
 import { ThemeToggle } from '@features/settings/components/ThemeToggle';
+import { useWorkoutStore } from '@features/workout/store/workoutStore';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
@@ -18,10 +19,35 @@ export function HomeScreen({ navigation }: Props) {
   const categories = catalogRepository.getCategories();
   const programs = useProgramsStore(state => state.programs);
   const loadPrograms = useProgramsStore(state => state.loadPrograms);
+  const session = useWorkoutStore(state => state.session);
+  const loadSession = useWorkoutStore(state => state.loadSession);
 
   useEffect(() => {
     loadPrograms();
-  }, [loadPrograms]);
+    loadSession();
+  }, [loadPrograms, loadSession]);
+
+  const handleResume = () => {
+    if (!session) {
+      return;
+    }
+    if (session.status === 'completed') {
+      const completedCount = session.exercises.filter(
+        e => session.exerciseStates[e.id] === 'completed',
+      ).length;
+      const skippedCount = session.exercises.filter(
+        e => session.exerciseStates[e.id] === 'skipped',
+      ).length;
+
+      navigation.navigate(ROUTES.WORKOUT_FINISHED, {
+        programName: session.programName,
+        completedCount,
+        skippedCount,
+      });
+    } else {
+      navigation.navigate(ROUTES.WORKOUT_EXERCISE);
+    }
+  };
 
   return (
     <Screen>
@@ -52,6 +78,36 @@ export function HomeScreen({ navigation }: Props) {
           </View>
           <ThemeToggle />
         </View>
+
+        {session ? (
+          <Card
+            style={[
+              styles.resumeCard,
+              { borderColor: theme.colors.primary },
+            ]}
+          >
+            <View style={styles.resumeHeader}>
+              <Text
+                style={[
+                  theme.typography.caption,
+                  styles.resumeLabel,
+                  { color: theme.colors.primary },
+                ]}
+              >
+                Workout in Progress
+              </Text>
+              <Text
+                style={[
+                  theme.typography.cardTitle,
+                  { color: theme.colors.textPrimary },
+                ]}
+              >
+                {session.programName}
+              </Text>
+            </View>
+            <Button title="Resume Workout" onPress={handleResume} />
+          </Card>
+        ) : null}
 
         <View style={{ gap: theme.spacing.sm }}>
           <Text
@@ -191,6 +247,16 @@ const styles = StyleSheet.create({
   greeting: {
     flex: 1,
     gap: 2,
+  },
+  resumeCard: {
+    gap: 12,
+    borderWidth: 1,
+  },
+  resumeHeader: {
+    gap: 2,
+  },
+  resumeLabel: {
+    textTransform: 'uppercase',
   },
   grid: {
     flexDirection: 'row',
