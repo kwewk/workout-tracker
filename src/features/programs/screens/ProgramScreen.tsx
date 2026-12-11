@@ -5,6 +5,7 @@ import { ROUTES } from '@app/navigation/routes';
 import type { RootStackParamList } from '@app/navigation/types';
 import { catalogRepository } from '@data/repositories/catalogRepository';
 import { useProgramsStore } from '@features/programs/store/programsStore';
+import { useWorkoutStore } from '@features/workout/store/workoutStore';
 import { useTheme } from '@shared/theme/ThemeProvider';
 import { Button } from '@shared/ui/Button';
 import { Card } from '@shared/ui/Card';
@@ -18,6 +19,7 @@ export function ProgramScreen({ route, navigation }: Props) {
     state.programs.find(p => p.id === route.params.programId),
   );
   const deleteProgram = useProgramsStore(state => state.deleteProgram);
+  const startWorkout = useWorkoutStore(state => state.startWorkout);
 
   if (!program) {
     return (
@@ -33,6 +35,11 @@ export function ProgramScreen({ route, navigation }: Props) {
       </Screen>
     );
   }
+
+  const handleStart = async () => {
+    await startWorkout(program);
+    navigation.navigate(ROUTES.WORKOUT_EXERCISE);
+  };
 
   const handleDelete = () => {
     Alert.alert(
@@ -119,7 +126,7 @@ export function ProgramScreen({ route, navigation }: Props) {
       >
         <Button
           title="Start Workout"
-          onPress={() => {}}
+          onPress={handleStart}
           disabled={program.exercises.length === 0}
         />
         <View style={styles.actionsRow}>
