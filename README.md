@@ -19,41 +19,34 @@
 
 ## Технологічний стек
 
-- **React Native 0.87** + **TypeScript**
+- **React Native 0.87 (New Architecture / TurboModules)** + **TypeScript**
+- **Kotlin (Android Native Module)** - фоновий сервіс таймера, канали сповіщень і нативний haptics
 - **Zustand** - керування станом програм та активної тренувальної сесії
 - **React Navigation (Native Stack)** - типізована навігація між екранами
 - **AsyncStorage** - локальне збереження програм, активної сесії та вибраної теми
 - **React Native Safe Area Context** - коректні відступи під системні панелі на Android та iOS
+- **Jest** - модульне тестування
 
 ---
 
 ## Архітектура проєкту
 
-Кодова база організована за шарами з чітким розділенням бізнес-логіки, доступу до даних та UI-компонентів:
+Застосунок побудований за гібридною багатошаровою архітектурою: кросплатформний UI та бізнес-логіка винесені в `src/`, контракт нативної взаємодії - у `specs/`, а платформозалежна реалізація таймера, сповіщень і haptics - у нативний шар `android/`.
 
 ```text
-src/
-├── app/                # Точка входу, провайдери та конфігурація навігації
-│   ├── navigation/     # Маршрути, типи стека та RootNavigator
-│   └── providers/      # AppProviders (SafeArea, Theme, NavigationContainer)
-├── assets/             # Локальні зображення категорій і вправ
-│   ├── categories/
-│   └── exercises/
-├── data/               # Шар даних: статичний каталог, AsyncStorage та репозиторії
-│   ├── catalog/        # Перелік категорій і вправ
-│   ├── repositories/   # catalogRepository, programsRepository, settingsRepository, workoutSessionRepository
-│   └── storage/        # Обгортка над AsyncStorage і ключі збереження
-├── domain/             # Доменні типи (Exercise, WorkoutProgram, WorkoutSession, ThemeMode)
-├── features/           # Функціональні модулі (екрани, стори, сервіси)
-│   ├── catalog/        # CategoryScreen, ExerciseDetailsScreen
-│   ├── home/           # HomeScreen
-│   ├── programs/       # ProgramScreen, ProgramEditScreen, programsStore
-│   ├── settings/       # ThemeToggle
-│   └── workout/        # WorkoutExerciseScreen, WorkoutFinishedScreen, workoutStore, workoutFeedback
-└── shared/             # Спільні ресурси
-    ├── assets/         # Мапінг статичних require для зображень (assets.ts)
-    ├── theme/          # Токени, light/dark палітри та ThemeProvider
-    └── ui/             # Базові UI-компоненти (Button, Card, Checkbox, Screen)
+workout_tracker/
+├── specs/              # Codegen-специфікації TurboModules (контракт NativeWorkout)
+├── android/            # Нативний проєкт Android та Kotlin-модуль nativeworkout (фоновий таймер, сповіщення, haptics)
+├── ios/                # Нативний проєкт iOS (Xcode / Swift / Podfile)
+├── src/                # Кросплатформна кодова база (TypeScript / React Native)
+│   ├── app/            # Точка входу, провайдери та конфігурація навігації (navigation, providers)
+│   ├── assets/         # Локальні зображення категорій і вправ (categories, exercises)
+│   ├── data/           # Шар даних: статичний каталог, AsyncStorage та репозиторії (catalog, repositories, storage)
+│   ├── domain/         # Доменні типи (вправи, програми, сесія тренування, тема)
+│   ├── features/       # Функціональні модулі (catalog, home, programs, settings, workout)
+│   └── shared/         # Спільні ресурси: мапінг асетів, дизайн-токени/тема та UI-компоненти (assets, theme, ui)
+├── docs/               # Проєктна та архітектурна документація
+└── __tests__/          # Модульні тести застосунку
 ```
 
 ---
@@ -64,7 +57,6 @@ src/
 
 - **Node.js** (рекомендується LTS v20+)
 - **JDK 17** та **Android Studio** (із налаштованим Android SDK та емулятором) - для запуску на Android
-- **Xcode** і **CocoaPods** (лише macOS) - для запуску на iOS
 
 ---
 
@@ -73,7 +65,7 @@ src/
 1. **Клонуйте репозиторій і перейдіть у директорію проєкту:**
    ```bash
    git clone https://github.com/kwewk/workout-tracker
-   cd workout_tracker
+   cd workout-tracker
    ```
 
 2. **Встановіть залежності:**
@@ -106,4 +98,9 @@ src/
 - **Запуск лінтера (ESLint):**
   ```bash
   npm run lint
+  ```
+  
+- **Запуск тестів (Jest):**
+  ```bash
+  npm test 
   ```
