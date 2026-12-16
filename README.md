@@ -1,97 +1,109 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Workout Tracker
 
-# Getting Started
+Кросплатформний мобільний застосунок для планування та проведення силових тренувань на **React Native** і **TypeScript**. Застосунок дозволяє переглядати каталог вправ за групами м'язів, створювати власні тренувальні програми та проходити тренування в реальному часі з таймером відпочинку та локальним збереженням прогресу.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## Можливості
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Каталог вправ:** 6 категорій груп м'язів (*Chest, Back, Legs, Shoulders, Arms, Core*) і 16 базових та ізолюючих вправ з анатомічними ілюстраціями й описом техніки виконання.
+- **Керування програмами (CRUD):** створення, редагування та видалення власних тренувальних програм із налаштуванням кількості підходів, повторень і тривалості відпочинку для кожної вправи.
+- **Активне тренування:**
+    - покрокове відстеження підходів та автоматичний перехід між вправами;
+    - таймер відпочинку з вібровідгуком після завершення та можливістю пропустити відпочинок;
+    - збереження стану після згортання або перезапуску застосунку - активна сесія зберігається локально та доступна через банер **Resume Workout** на головному екрані;
+    - пропуск вправ, дострокове завершення тренування та підсумковий екран статистики (**Summary**).
+- **Світла та темна теми:** миттєве перемикання теми зі збереженням вибору користувача, побудоване на семантичних дизайн-токенах.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
-npm start
+## Технологічний стек
 
-# OR using Yarn
-yarn start
+- **React Native 0.87** + **TypeScript**
+- **Zustand** - керування станом програм та активної тренувальної сесії
+- **React Navigation (Native Stack)** - типізована навігація між екранами
+- **AsyncStorage** - локальне збереження програм, активної сесії та вибраної теми
+- **React Native Safe Area Context** - коректні відступи під системні панелі на Android та iOS
+
+---
+
+## Архітектура проєкту
+
+Кодова база організована за шарами з чітким розділенням бізнес-логіки, доступу до даних та UI-компонентів:
+
+```text
+src/
+├── app/                # Точка входу, провайдери та конфігурація навігації
+│   ├── navigation/     # Маршрути, типи стека та RootNavigator
+│   └── providers/      # AppProviders (SafeArea, Theme, NavigationContainer)
+├── assets/             # Локальні зображення категорій і вправ
+│   ├── categories/
+│   └── exercises/
+├── data/               # Шар даних: статичний каталог, AsyncStorage та репозиторії
+│   ├── catalog/        # Перелік категорій і вправ
+│   ├── repositories/   # catalogRepository, programsRepository, settingsRepository, workoutSessionRepository
+│   └── storage/        # Обгортка над AsyncStorage і ключі збереження
+├── domain/             # Доменні типи (Exercise, WorkoutProgram, WorkoutSession, ThemeMode)
+├── features/           # Функціональні модулі (екрани, стори, сервіси)
+│   ├── catalog/        # CategoryScreen, ExerciseDetailsScreen
+│   ├── home/           # HomeScreen
+│   ├── programs/       # ProgramScreen, ProgramEditScreen, programsStore
+│   ├── settings/       # ThemeToggle
+│   └── workout/        # WorkoutExerciseScreen, WorkoutFinishedScreen, workoutStore, workoutFeedback
+└── shared/             # Спільні ресурси
+    ├── assets/         # Мапінг статичних require для зображень (assets.ts)
+    ├── theme/          # Токени, light/dark палітри та ThemeProvider
+    └── ui/             # Базові UI-компоненти (Button, Card, Checkbox, Screen)
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Вимоги до середовища
 
-### Android
+Перед запуском переконайтеся, що встановлено:
 
-```sh
-# Using npm
-npm run android
+- **Node.js** (рекомендується LTS v20+)
+- **JDK 17** та **Android Studio** (із налаштованим Android SDK та емулятором) - для запуску на Android
+- **Xcode** і **CocoaPods** (лише macOS) - для запуску на iOS
 
-# OR using Yarn
-yarn android
-```
+---
 
-### iOS
+## Встановлення та запуск
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+1. **Клонуйте репозиторій і перейдіть у директорію проєкту:**
+   ```bash
+   git clone https://github.com/kwewk/workout-tracker
+   cd workout_tracker
+   ```
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+2. **Встановіть залежності:**
+   ```bash
+   npm install
+   ```
 
-```sh
-bundle install
-```
+3. **Запустіть Metro Bundler:**
+   ```bash
+   npx react-native start
+   ```
+   *(Якщо потрібно очистити кеш Metro: `npx react-native start --reset-cache`)*
 
-Then, and every time you update your native dependencies, run:
+4. **Зберіть і запустіть застосунок у новому вікні термінала:**
 
-```sh
-bundle exec pod install
-```
+   **Android:**
+   ```bash
+   npx react-native run-android
+   ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+---
 
-```sh
-# Using npm
-npm run ios
+## Перевірка коду
 
-# OR using Yarn
-yarn ios
-```
+- **Перевірка типів TypeScript:**
+  ```bash
+  npx tsc --noEmit
+  ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- **Запуск лінтера (ESLint):**
+  ```bash
+  npm run lint
+  ```
